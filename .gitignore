@@ -25,8 +25,3 @@ frontend-react/dist/
 # Editors and OS
 .vscode/
 .idea/
-.DS_Store
-Thumbs.db
-
-# Playwright screenshots/logs
-.playwright-mcp/
