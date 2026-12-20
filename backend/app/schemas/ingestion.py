@@ -1,3 +1,4 @@
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -9,14 +10,16 @@ Intent = Literal[
     "payment_issue",
     "current_time",
     "general_question",
+    "event_planning",
     "unknown",
 ]
+
 RiskProfile = Literal["low", "medium", "high", "unknown"]
 Priority = Literal["low", "medium", "high"]
 
 
 class ChatTurn(BaseModel):
-    """One earlier message, sent by the browser in incognito mode (the server stores nothing)."""
+    """One earlier message, sent by the browser in incognito mode."""
 
     model_config = ConfigDict(extra="forbid")
 
@@ -27,29 +30,24 @@ class ChatTurn(BaseModel):
 class IngestionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    incognito: bool = Field(
-        default=False,
-        description="If true, nothing is saved to the database for this message.",
-    )
+    incognito: bool = Field(default=False)
 
     history: list[ChatTurn] = Field(
         default_factory=list,
         max_length=12,
-        description="Incognito only: the recent messages, since the server keeps none.",
     )
 
-    session_id:str | None =Field(
+    session_id: str | None = Field(
         default=None,
         min_length=1,
         max_length=100,
-        description="optional conversation session identifier"
+        description="Optional conversation session identifier",
     )
 
     message: str = Field(
         min_length=1,
         max_length=5000,
         description="The user's original message.",
-        examples=["Where is my order?"],
     )
 
     @field_validator("message")
@@ -88,4 +86,12 @@ class IngestionResult(BaseModel):
     priority: Priority
     requires_action: bool
     summary: str = Field(min_length=1, max_length=500)
+
+    # EventEase Buddy fields. These remain optional for ordinary chat messages.
+    category: str | None = Field(default=None, max_length=100)
+    location: str | None = Field(default=None, max_length=150)
+    event: str | None = Field(default=None, max_length=100)
+    guests: int | None = Field(default=None, gt=0)
+    budget: float | None = Field(default=None, gt=0)
+
     token_metadata: TokenMetadata = Field(default_factory=TokenMetadata)

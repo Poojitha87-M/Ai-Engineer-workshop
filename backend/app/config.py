@@ -29,3 +29,8 @@ ALLOWED_ORIGINS = [
     ).split(",")
     if origin.strip()
 ]
+# EventEase Vendor Recommendation API
+EVENTEASE_API_URL = (
+    os.getenv("EVENTEASE_API_URL", "").strip().rstrip("/")
+    or "http://127.0.0.1:8001"
+)
